@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI-Powered Women’s Safety Assistant</title>
+  <meta name="description" content="Smart SOS Alerts, Safety Guidance and Safer Route Suggestions">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --ink: #241733;
+  --muted: #5d526b;
+  --bg: #f6f3fa;
+  --card: #ffffff;
+  --line: #ddd5e8;
+  --plum: #3b1f5c;
+  --sos: #c8183f;
+  --sos-dark: #a30f31;
+  --safe: #17775f;
+  --safe-bg: #e6f4ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #f1ecf7;
+    --muted: #b9aecb;
+    --bg: #17101f;
+    --card: #221832;
+    --line: #3a2d4f;
+    --plum: #2a1745;
+    --safe: #5fd0b2;
+    --safe-bg: #17302b;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+.sr { position: absolute; left: -9999px; }
+
+.hero { background: var(--plum); color: #fff; padding: 44px 0 38px; border-bottom: 6px solid var(--sos); }
+.hero h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
+.subtitle { margin: 0; font-size: 1.05rem; color: #e3d6f5; max-width: 52ch; }
+
+.block { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin: 24px 0; }
+h2 { margin: 0 0 6px; font-size: 1.3rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.note { font-size: .85rem; font-weight: 500; color: var(--muted); }
+.lead { margin: 0 0 16px; color: var(--muted); max-width: 65ch; }
+
+.helplines { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+.line { display: flex; flex-direction: column; gap: 2px; padding: 16px; border-radius: 10px; border: 2px solid var(--line); color: var(--ink); text-decoration: none; }
+.line strong { font-size: 1.9rem; line-height: 1; font-weight: 800; }
+.line span { font-size: .88rem; color: var(--muted); }
+.line:hover { border-color: var(--sos); }
+.line.primary { background: var(--sos); border-color: var(--sos); color: #fff; }
+.line.primary span { color: #ffe4ea; }
+.line.primary:hover { background: var(--sos-dark); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.chips button { font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 999px; border: 2px solid var(--plum); background: transparent; color: var(--ink); cursor: pointer; }
+.chips button:hover { background: var(--plum); color: #fff; }
+.chips button[aria-pressed="true"] { background: var(--plum); color: #fff; }
+
+.ask { display: flex; gap: 10px; }
+input[type="text"] { width: 100%; font: inherit; padding: 11px 14px; border-radius: 9px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
+.btn { font: inherit; font-weight: 700; padding: 11px 20px; border: 0; border-radius: 9px; background: var(--plum); color: #fff; cursor: pointer; text-decoration: none; white-space: nowrap; display: inline-block; }
+@media (prefers-color-scheme: dark) { .btn { background: #6b43a3; } }
+.btn:hover { filter: brightness(1.12); }
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+.sos-btn { background: var(--sos); width: 100%; margin-top: 6px; padding: 14px; font-size: 1.05rem; }
+@media (prefers-color-scheme: dark) { .sos-btn { background: var(--sos); } }
+:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
+
+.answer { margin-top: 18px; padding: 18px 20px; border-radius: 10px; background: var(--bg); border: 1px dashed var(--line); }
+.answer.filled { border: 1px solid var(--line); border-left: 6px solid var(--safe); }
+.answer h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.answer h4 { margin: 16px 0 6px; font-size: .98rem; color: var(--safe); }
+.answer ol, .answer ul { margin: 0; padding-left: 22px; }
+.answer li { margin-bottom: 6px; }
+.empty { margin: 0; color: var(--muted); }
+.alert { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--safe-bg); font-weight: 600; }
+
+.sos { display: grid; gap: 14px; }
+.sos label { display: grid; gap: 5px; font-weight: 600; font-size: .95rem; }
+.consent { grid-template-columns: auto 1fr; align-items: start; gap: 10px !important; font-weight: 500 !important; padding: 12px; border-radius: 9px; background: var(--bg); }
+.consent input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--sos); }
+.sos-out { margin-top: 18px; }
+textarea { width: 100%; font: inherit; padding: 14px; border-radius: 9px; border: 2px solid var(--safe); background: var(--bg); color: var(--ink); resize: vertical; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+
+footer { background: var(--plum); color: #e3d6f5; text-align: center; padding: 26px 0; margin-top: 40px; font-size: .95rem; }
+footer p { margin: 2px 0; }
+footer strong { color: #fff; }
+
+@media (max-width: 680px) {
+  .helplines { grid-template-columns: repeat(2, 1fr); }
+  .ask { flex-direction: column; }
+  .block { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1>AI-Powered Women’s Safety Assistant</h1>
+      <p class="subtitle">Smart SOS Alerts, Safety Guidance and Safer Route Suggestions</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="h-help" class="block">
+      <h2 id="h-help">Emergency helplines <span class="note">Free, 24x7. Tap to call.</span></h2>
+      <div class="helplines">
+        <a class="line primary" href="tel:112"><strong>112</strong><span>ERSS Emergency</span></a>
+        <a class="line" href="tel:181"><strong>181</strong><span>Women Helpline</span></a>
+        <a class="line" href="tel:1091"><strong>1091</strong><span>Women Police</span></a>
+        <a class="line" href="tel:1930"><strong>1930</strong><span>Cyber Crime</span></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-assist" class="block">
+      <h2 id="h-assist">Situational Safety Assistant</h2>
+      <p class="lead">Choose a situation or describe your own to get step-by-step guidance.</p>
+      <div class="chips" id="chips">
+        <button type="button" data-key="walk">Late-Night Walk</button>
+        <button type="button" data-key="cab">Cab / Auto Safety</button>
+        <button type="button" data-key="followed">Being Followed</button>
+        <button type="button" data-key="route">Safer Route Tips</button>
+      </div>
+      <form id="askForm" class="ask">
+        <label for="askInput" class="sr">Describe your situation</label>
+        <input id="askInput" type="text" placeholder="e.g. waiting alone at a bus stop at night" autocomplete="off">
+        <button type="submit" class="btn">Get guidance</button>
+      </form>
+      <article id="answer" class="answer" aria-live="polite">
+        <p class="empty">Guidance will appear here. If you are in immediate danger, call 112 now.</p>
+      </article>
+    </section>
+
+    <section aria-labelledby="h-sos" class="block">
+      <h2 id="h-sos">SOS Alert Generator</h2>
+      <p class="lead">Nothing is tracked in the background. Your location is only what you type here, and nothing is sent or stored. You copy the message and share it yourself.</p>
+      <form id="sosForm" class="sos">
+        <label>Your name (optional)
+          <input id="sosName" type="text" autocomplete="name">
+        </label>
+        <label>Current landmark or location *
+          <input id="sosLoc" type="text" required placeholder="e.g. Near Benz Circle bus stop, Vijayawada">
+        </label>
+        <label>Situation (optional)
+          <input id="sosNote" type="text" placeholder="e.g. Being followed by a vehicle">
+        </label>
+        <label class="consent">
+          <input id="sosConsent" type="checkbox" required>
+          <span>I consent to creating this emergency message with the details I entered.</span>
+        </label>
+        <button type="submit" class="btn sos-btn">Generate SOS message</button>
+      </form>
+      <div id="sosOut" class="sos-out" hidden>
+        <textarea id="sosText" rows="8" readonly aria-label="Generated SOS message"></textarea>
+        <div class="row">
+          <button type="button" id="copyBtn" class="btn">Copy message</button>
+          <a id="waBtn" class="btn ghost" target="_blank" rel="noopener">Open in WhatsApp</a>
+          <span id="copyMsg" class="note" role="status"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Created by <strong>Mali Uma Krishnaveni</strong></p>
+      <p>Sri Durga Malleswara Siddhartha Mahila Kalasala &middot; Batch SB4</p>
+    </div>
+  </footer>
+
+  <script>
+/* AI-Powered Women's Safety Assistant
+   Rule-based guidance engine + consent-based SOS message generator.
+   No tracking, no network calls, nothing stored. */
+
+const ROUTE_CRITERIA = [
+  "Choose well-lit main roads with street lights working.",
+  "Prefer routes with open shops, petrol pumps, hospitals or police booths (safe zones).",
+  "Avoid isolated shortcuts, empty lanes, subways, construction areas and dark parks.",
+  "Pick routes with regular foot traffic or CCTV coverage.",
+  "Share your route and expected arrival time with someone you trust."
+];
+
+const GUIDE = {
+  walk: {
+    title: "Late-Night Walk",
+    steps: [
+      "Tell a trusted person your route and when you expect to arrive.",
+      "Keep your phone charged and in hand, with 112 ready to dial.",
+      "Stay on well-lit, busy roads, even if it is longer.",
+      "Keep one ear free: avoid headphones, and stay aware of people and vehicles nearby.",
+      "If someone makes you uneasy, cross the road or enter an open shop or petrol pump.",
+      "Call a family member and speak out loud so others hear you, or call 112 if you feel threatened."
+    ],
+    route: true
+  },
+  cab: {
+    title: "Cab / Auto Safety",
+    steps: [
+      "Book through a registered app and check the driver name, photo and vehicle number before you get in.",
+      "Send the ride details or live trip link to a trusted contact.",
+      "Sit behind the driver or on the rear seat where you can reach both doors.",
+      "Keep following the route on your own map. If the driver deviates, ask to stop in a busy place.",
+      "Do not share personal details, and keep the door unlocked from inside.",
+      "If you feel unsafe, call 112 or 181, and get out in a populated, well-lit spot."
+    ],
+    route: false
+  },
+  followed: {
+    title: "Being Followed",
+    steps: [
+      "Stay calm. Do not go home or to an empty place, as that shows where you live.",
+      "Cross the street or change direction once to confirm you are being followed.",
+      "Head to a crowded, lit place: a shop, petrol pump, hospital, restaurant or police booth.",
+      "Call 112 and say your location out loud, or call someone and describe the person or vehicle.",
+      "Note details: clothing, vehicle number, direction. Do not confront them.",
+      "Stay inside the safe place until help arrives or someone you trust comes to you."
+    ],
+    route: false
+  },
+  route: {
+    title: "Safer Route Tips",
+    steps: [
+      "Check the route on a map app before you leave, and compare options, not just the shortest one.",
+      "Use the criteria below to pick between them.",
+      "Plan stops: note open shops, hospitals or police stations along the way.",
+      "Travel at busier hours when you can, and with company when possible."
+    ],
+    route: true
+  },
+  general: {
+    title: "General Safety Guidance",
+    steps: [
+      "Move to a well-lit, populated place such as a shop, petrol pump or hospital.",
+      "Trust your instincts. If something feels wrong, act early.",
+      "Tell a trusted person where you are, or call them and stay on the line.",
+      "Call 112 for immediate danger, 181 for women helpline support, or 1091 for Women Police.",
+      "Use the SOS generator below to create a message with your location."
+    ],
+    route: true
+  }
+};
+
+const KEYWORDS = [
+  ["followed", ["follow", "stalk", "chasing", "behind me", "watching me"]],
+  ["cab",      ["cab", "auto", "taxi", "uber", "ola", "rickshaw", "driver", "ride"]],
+  ["route",    ["route", "road", "shortcut", "path", "direction", "way home", "lane"]],
+  ["walk",     ["walk", "night", "late", "alone", "bus stop", "dark", "street", "station"]]
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function showGuide(key, pressedBtn) {
+  const g = GUIDE[key];
+  const steps = g.steps.map((s) => `<li>${esc(s)}</li>`).join("");
+  const route = g.route
+    ? `<h4>Safer route criteria</h4><ul>${ROUTE_CRITERIA.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`
+    : "";
+  const answer = $("answer");
+  answer.className = "answer filled";
+  answer.innerHTML =
+    `<h3>${esc(g.title)}</h3><ol>${steps}</ol>${route}` +
+    `<p class="alert">In immediate danger? Call 112 now.</p>`;
+  document.querySelectorAll("#chips button").forEach((b) => b.setAttribute("aria-pressed", String(b === pressedBtn)));
+}
+
+function matchKey(text) {
+  const t = text.toLowerCase();
+  for (const [key, words] of KEYWORDS) if (words.some((w) => t.includes(w))) return key;
+  return "general";
+}
+
+$("chips").addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (btn) showGuide(btn.dataset.key, btn);
+});
+
+$("askForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = $("askInput").value.trim();
+  if (text) showGuide(matchKey(text), null);
+});
+
+/* ---------- SOS generator (consent-based, manual location only) ---------- */
+let sosMessage = "";
+
+$("sosForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!$("sosConsent").checked) return;
+  const name = $("sosName").value.trim();
+  const loc = $("sosLoc").value.trim();
+  const note = $("sosNote").value.trim();
+  const time = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+
+  sosMessage = [
+    "🚨 EMERGENCY – I NEED HELP 🚨",
+    name ? `This is ${name}.` : "",
+    `My current location: ${loc}`,
+    note ? `Situation: ${note}` : "",
+    `Time: ${time}`,
+    "",
+    "Please call me immediately and come to this location, or contact the police (112).",
+    "Sent via Women’s Safety Assistant."
+  ].filter((line, i, a) => line !== "" || a[i - 1] !== "").join("\n");
+
+  $("sosText").value = sosMessage;
+  $("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(sosMessage);
+  $("copyMsg").textContent = "";
+  $("sosOut").hidden = false;
+  $("sosOut").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+$("copyBtn").addEventListener("click", async () => {
+  const msg = $("copyMsg");
+  try {
+    await navigator.clipboard.writeText(sosMessage);
+    msg.textContent = "Copied. Paste it into your messaging app.";
+  } catch (err) {
+    $("sosText").select();
+    const ok = document.execCommand && document.execCommand("copy");
+    msg.textContent = ok ? "Copied. Paste it into your messaging app." : "Press Ctrl+C to copy the selected text.";
+  }
+});
+</script>
+</body>
+</html>
